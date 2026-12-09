@@ -1,9 +1,43 @@
 <!DOCTYPE html>
-<html lang="en-us">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Unity Web Player | UnityRuntimeTerrainEditor</title>
+    <title>Unity Runtime Terrain Editor – Play the Web Demo</title>
+    <meta name="description" content="Play the Unity Runtime Terrain Editor in your browser: sculpt mountains, paint textures, plant trees and grass, and add terrain tiles while the game runs. Open source, made with Unity 6 and URP.">
+    <link rel="canonical" href="https://dannytran-dev.github.io/unity-runtime-terrain-editor/">
+    <meta name="author" content="Danny Tran">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Unity Runtime Terrain Editor">
+    <meta property="og:title" content="Unity Runtime Terrain Editor – Web Demo">
+    <meta property="og:description" content="Sculpt, paint and plant terrain while the game runs. An open-source runtime terrain editor for Unity 6, playable in your browser.">
+    <meta property="og:url" content="https://dannytran-dev.github.io/unity-runtime-terrain-editor/">
+    <meta property="og:image" content="https://dannytran-dev.github.io/unity-runtime-terrain-editor/TemplateData/preview.jpg">
+    <meta property="og:image:width" content="1600">
+    <meta property="og:image:height" content="900">
+    <meta property="og:image:alt" content="A terrain sculpted, painted and planted at runtime, with the editor panel on the left">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Unity Runtime Terrain Editor – Web Demo">
+    <meta name="twitter:description" content="Sculpt, paint and plant terrain while the game runs. Open source, Unity 6 + URP.">
+    <meta name="twitter:image" content="https://dannytran-dev.github.io/unity-runtime-terrain-editor/TemplateData/preview.jpg">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareSourceCode",
+      "name": "Unity Runtime Terrain Editor",
+      "description": "A runtime terrain editor for Unity 6: sculpt, paint, plant trees and grass, dig holes and add terrain tiles while the game runs, with undo/redo and save/load.",
+      "codeRepository": "https://github.com/dannytran-dev/unity-runtime-terrain-editor",
+      "programmingLanguage": "C#",
+      "runtimePlatform": "Unity 6",
+      "license": "https://opensource.org/licenses/MIT",
+      "url": "https://dannytran-dev.github.io/unity-runtime-terrain-editor/",
+      "image": "https://dannytran-dev.github.io/unity-runtime-terrain-editor/TemplateData/preview.jpg",
+      "author": { "@type": "Person", "name": "Danny Tran", "url": "https://github.com/dannytran-dev" }
+    }
+    </script>
+
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
     <link rel="stylesheet" href="TemplateData/style.css">
   </head>
@@ -19,19 +53,50 @@
       <div id="unity-warning"> </div>
       <div id="unity-footer">
         <div id="unity-logo-title-footer"></div>
-        <div id="unity-fullscreen-button"></div>
-        <div id="unity-build-title">UnityRuntimeTerrainEditor</div>
+        <div id="unity-fullscreen-button" title="Fullscreen"></div>
+        <div id="unity-build-title">Unity Runtime Terrain Editor</div>
       </div>
     </div>
+
+    <main id="about">
+      <h1>Unity Runtime Terrain Editor</h1>
+      <p>
+        A runtime terrain editor for Unity 6: players sculpt, paint and plant terrain while the game is running. It edits
+        one terrain or a whole grid of terrain tiles, with undo/redo, save files and tiles that can be added while you
+        play. This page runs the demo scene in your browser; the source code is open on
+        <a href="https://github.com/dannytran-dev/unity-runtime-terrain-editor">GitHub</a>.
+      </p>
+
+      <h2>What you can do</h2>
+      <ul>
+        <li><strong>Sculpt</strong>: raise, lower, flatten and smooth with 12 brush shapes, size, strength and rotation.</li>
+        <li><strong>Paint textures</strong>: paint any terrain layer; painted areas keep their texture.</li>
+        <li><strong>Plant trees and grass</strong>: scatter trees with a minimum spacing, paint grass density, or erase.</li>
+        <li><strong>Dig holes</strong> for caves and tunnel entrances, and fill them again.</li>
+        <li><strong>Grow the map</strong>: add terrain tiles next to the terrain; strokes cross tile borders seamlessly.</li>
+        <li><strong>Undo, redo, save and load</strong> every edit, including adding and removing tiles.</li>
+      </ul>
+
+      <h2>Controls</h2>
+      <ul>
+        <li>Left mouse: edit. Hold Shift: invert (lower, fill holes, erase, remove tiles).</li>
+        <li>Ctrl+Z / Ctrl+Y: undo / redo. <code>[</code> <code>]</code>: brush size. <code>,</code> <code>.</code>: brush rotation.</li>
+        <li>WASD, Q/E: move the camera. Right mouse: look. Middle mouse: pan. Scroll wheel: zoom.</li>
+        <li>Use the Save and Load buttons in the panel (F5 reloads the page in a browser).</li>
+      </ul>
+
+      <p class="links">
+        <a href="https://github.com/dannytran-dev/unity-runtime-terrain-editor">Source code and documentation on GitHub</a>
+        · MIT License · Made by <a href="https://github.com/dannytran-dev">Danny Tran</a>
+      </p>
+    </main>
+
     <script>
       var canvas = document.querySelector("#unity-canvas");
 
       // Shows a temporary message banner/ribbon for a few seconds, or
       // a permanent error message on top of the canvas if type=='error'.
       // If type=='warning', a yellow highlight color is used.
-      // Modify or remove this function to customize the visually presented
-      // way that non-critical warnings and error messages are presented to the
-      // user.
       function unityShowBanner(msg, type) {
         var warningBanner = document.querySelector("#unity-warning");
         function updateBannerVisibility() {
@@ -63,47 +128,20 @@
         productName: "UnityRuntimeTerrainEditor",
         productVersion: "0.1.0",
         showBanner: unityShowBanner,
-        // errorHandler: function(err, url, line) {
-        //    alert("error " + err + " occurred at line " + line);
-        //    // Return 'true' if you handled this error and don't want Unity
-        //    // to process it further, 'false' otherwise.
-        //    return true;
-        // },
       };
 
-      // By default, Unity keeps WebGL canvas render target size matched with
-      // the DOM size of the canvas element (scaled by window.devicePixelRatio)
-      // Set this to false if you want to decouple this synchronization from
-      // happening inside the engine, and you would instead like to size up
-      // the canvas DOM size and WebGL render target sizes yourself.
-      // config.matchWebGLToCanvasSize = false;
-
-      // If you would like all file writes inside Unity Application.persistentDataPath
-      // directory to automatically persist so that the contents are remembered when
-      // the user revisits the site the next time, uncomment the following line:
-      // config.autoSyncPersistentDataPath = true;
-      // This autosyncing is currently not the default behavior to avoid regressing
-      // existing user projects that might rely on the earlier manual
-      // JS_FileSystem_Sync() behavior, but in future Unity version, this will be
-      // expected to change.
-
       if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-        // Mobile device style: fill the whole browser client area with the game canvas:
-
+        // Mobile: the game fills the first screen, and the text about it follows below
         var meta = document.createElement('meta');
         meta.name = 'viewport';
-        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
+        meta.content = 'width=device-width, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
         document.getElementsByTagName('head')[0].appendChild(meta);
         document.querySelector("#unity-container").className = "unity-mobile";
         canvas.className = "unity-mobile";
 
-        // To lower canvas resolution on mobile devices to gain some
-        // performance, uncomment the following line:
-        // config.devicePixelRatio = 1;
-
 
       } else {
-        // Desktop style: Render the game canvas in a window that can be maximized to fullscreen:
+        // Desktop: the game in a window that can be maximized to fullscreen
         canvas.style.width = "960px";
         canvas.style.height = "600px";
       }
@@ -115,19 +153,17 @@
       script.onload = () => {
         createUnityInstance(canvas, config, (progress) => {
           document.querySelector("#unity-progress-bar-full").style.width = 100 * progress + "%";
-              }).then((unityInstance) => {
-                document.querySelector("#unity-loading-bar").style.display = "none";
-                document.querySelector("#unity-fullscreen-button").onclick = () => {
-                  unityInstance.SetFullscreen(1);
-                };
-
-              }).catch((message) => {
-                alert(message);
-              });
-            };
+        }).then((unityInstance) => {
+          document.querySelector("#unity-loading-bar").style.display = "none";
+          document.querySelector("#unity-fullscreen-button").onclick = () => {
+            unityInstance.SetFullscreen(1);
+          };
+        }).catch((message) => {
+          alert(message);
+        });
+      };
 
       document.body.appendChild(script);
-
     </script>
   </body>
 </html>

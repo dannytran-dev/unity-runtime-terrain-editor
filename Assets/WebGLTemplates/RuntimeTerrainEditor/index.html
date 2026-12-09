@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>Unity Runtime Terrain Editor – Play the Web Demo</title>
+    <meta name="description" content="Play the Unity Runtime Terrain Editor in your browser: sculpt mountains, paint textures, plant trees and grass, and add terrain tiles while the game runs. Open source, made with Unity 6 and URP.">
+    <link rel="canonical" href="https://dannytran-dev.github.io/unity-runtime-terrain-editor/">
+    <meta name="author" content="Danny Tran">
+    <meta name="google-site-verification" content="6B6_v90QzPu_CVz6bqv_UCK6sSovfAP2tvR80iAm8tU" />
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Unity Runtime Terrain Editor">
+    <meta property="og:title" content="Unity Runtime Terrain Editor – Web Demo">
+    <meta property="og:description" content="Sculpt, paint and plant terrain while the game runs. An open-source runtime terrain editor for Unity 6, playable in your browser.">
+    <meta property="og:url" content="https://dannytran-dev.github.io/unity-runtime-terrain-editor/">
+    <meta property="og:image" content="https://dannytran-dev.github.io/unity-runtime-terrain-editor/TemplateData/preview.jpg">
+    <meta property="og:image:width" content="1600">
+    <meta property="og:image:height" content="900">
+    <meta property="og:image:alt" content="A terrain sculpted, painted and planted at runtime, with the editor panel on the left">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Unity Runtime Terrain Editor – Web Demo">
+    <meta name="twitter:description" content="Sculpt, paint and plant terrain while the game runs. Open source, Unity 6 + URP.">
+    <meta name="twitter:image" content="https://dannytran-dev.github.io/unity-runtime-terrain-editor/TemplateData/preview.jpg">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareSourceCode",
+      "name": "Unity Runtime Terrain Editor",
+      "description": "A runtime terrain editor for Unity 6: sculpt, paint, plant trees and grass, dig holes and add terrain tiles while the game runs, with undo/redo and save/load.",
+      "codeRepository": "https://github.com/dannytran-dev/unity-runtime-terrain-editor",
+      "programmingLanguage": "C#",
+      "runtimePlatform": "Unity 6",
+      "license": "https://opensource.org/licenses/MIT",
+      "url": "https://dannytran-dev.github.io/unity-runtime-terrain-editor/",
+      "image": "https://dannytran-dev.github.io/unity-runtime-terrain-editor/TemplateData/preview.jpg",
+      "author": { "@type": "Person", "name": "Danny Tran", "url": "https://github.com/dannytran-dev" }
+    }
+    </script>
+
+    <link rel="shortcut icon" href="TemplateData/favicon.ico">
+    <link rel="stylesheet" href="TemplateData/style.css">
+#if SHOW_DIAGNOSTICS
+    <link rel="stylesheet" href="<<<TemplateData/diagnostics.css>>>">
+    <script src="<<<TemplateData/diagnostics.js>>>"></script>
+#endif
+#if DEVELOPMENT_PLAYER
+  <script src="<<<TemplateData/profiler.js>>>"></script>
+#endif
+  </head>
+  <body>
+    <div id="unity-container" class="unity-desktop">
+      <canvas id="unity-canvas" width={{{ WIDTH }}} height={{{ HEIGHT }}} tabindex="-1"></canvas>
+      <div id="unity-loading-bar">
+        <div id="unity-logo"></div>
+        <div id="unity-progress-bar-empty">
+          <div id="unity-progress-bar-full"></div>
+        </div>
+      </div>
+      <div id="unity-warning"> </div>
+      <div id="unity-footer">
+        <div id="unity-logo-title-footer"></div>
+        <div id="unity-fullscreen-button" title="Fullscreen"></div>
+#if SHOW_DIAGNOSTICS
+        <img id="diagnostics-icon" src="TemplateData/webmemd-icon.png">
+#endif
+        <div id="unity-build-title">Unity Runtime Terrain Editor</div>
+      </div>
+    </div>
+
+    <main id="about">
+      <h1>Unity Runtime Terrain Editor</h1>
+      <p>
+        A runtime terrain editor for Unity 6: players sculpt, paint and plant terrain while the game is running. It edits
+        one terrain or a whole grid of terrain tiles, with undo/redo, save files and tiles that can be added while you
+        play. This page runs the demo scene in your browser; the source code is open on
+        <a href="https://github.com/dannytran-dev/unity-runtime-terrain-editor">GitHub</a>.
+      </p>
+
+      <h2>What you can do</h2>
+      <ul>
+        <li><strong>Sculpt</strong>: raise, lower, flatten and smooth with 12 brush shapes, size, strength and rotation.</li>
+        <li><strong>Paint textures</strong>: paint any terrain layer; painted areas keep their texture.</li>
+        <li><strong>Plant trees and grass</strong>: scatter trees with a minimum spacing, paint grass density, or erase.</li>
+        <li><strong>Dig holes</strong> for caves and tunnel entrances, and fill them again.</li>
+        <li><strong>Grow the map</strong>: add terrain tiles next to the terrain; strokes cross tile borders seamlessly.</li>
+        <li><strong>Undo, redo, save and load</strong> every edit, including adding and removing tiles.</li>
+      </ul>
+
+      <h2>Controls</h2>
+      <ul>
+        <li>Left mouse: edit. Hold Shift: invert (lower, fill holes, erase, remove tiles).</li>
+        <li>Ctrl+Z / Ctrl+Y: undo / redo. <code>[</code> <code>]</code>: brush size. <code>,</code> <code>.</code>: brush rotation.</li>
+        <li>WASD, Q/E: move the camera. Right mouse: look. Middle mouse: pan. Scroll wheel: zoom.</li>
+        <li>Use the Save and Load buttons in the panel (F5 reloads the page in a browser).</li>
+      </ul>
+
+      <p class="links">
+        <a href="https://github.com/dannytran-dev/unity-runtime-terrain-editor">Source code and documentation on GitHub</a>
+        · MIT License · Made by <a href="https://github.com/dannytran-dev">Danny Tran</a>
+      </p>
+    </main>
+
+    <script>
+      var canvas = document.querySelector("#unity-canvas");
+
+      // Shows a temporary message banner/ribbon for a few seconds, or
+      // a permanent error message on top of the canvas if type=='error'.
+      // If type=='warning', a yellow highlight color is used.
+      function unityShowBanner(msg, type) {
+        var warningBanner = document.querySelector("#unity-warning");
+        function updateBannerVisibility() {
+          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
+        }
+        var div = document.createElement('div');
+        div.innerHTML = msg;
+        warningBanner.appendChild(div);
+        if (type == 'error') div.style = 'background: red; padding: 10px;';
+        else {
+          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
+          setTimeout(function() {
+            warningBanner.removeChild(div);
+            updateBannerVisibility();
+          }, 5000);
+        }
+        updateBannerVisibility();
+      }
+
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/{{{ LOADER_FILENAME }}}";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",
+        frameworkUrl: buildUrl + "/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_THREADS
+        workerUrl: buildUrl + "/{{{ WORKER_FILENAME }}}",
+#endif
+#if USE_WASM
+        codeUrl: buildUrl + "/{{{ CODE_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+        symbolsUrl: buildUrl + "/{{{ SYMBOLS_FILENAME }}}",
+#endif
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+        showBanner: unityShowBanner,
+      };
+
+      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+        // Mobile: the game fills the first screen, and the text about it follows below
+        var meta = document.createElement('meta');
+        meta.name = 'viewport';
+        meta.content = 'width=device-width, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
+        document.getElementsByTagName('head')[0].appendChild(meta);
+        document.querySelector("#unity-container").className = "unity-mobile";
+        canvas.className = "unity-mobile";
+
+#if SHOW_DIAGNOSTICS
+        let diagnostics_icon = document.getElementById("diagnostics-icon");
+        diagnostics_icon.style.position = "fixed";
+        diagnostics_icon.style.bottom = "10px";
+        diagnostics_icon.style.right = "0px";
+        canvas.after(diagnostics_icon);
+#endif
+
+      } else {
+        // Desktop: the game in a window that can be maximized to fullscreen
+        canvas.style.width = "{{{ WIDTH }}}px";
+        canvas.style.height = "{{{ HEIGHT }}}px";
+      }
+
+#if BACKGROUND_FILENAME
+      canvas.style.background = "url('" + buildUrl + "/{{{ BACKGROUND_FILENAME.replace(/'/g, '%27') }}}') center / cover";
+#endif
+      document.querySelector("#unity-loading-bar").style.display = "block";
+
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = () => {
+        createUnityInstance(canvas, config, (progress) => {
+          document.querySelector("#unity-progress-bar-full").style.width = 100 * progress + "%";
+        }).then((unityInstance) => {
+          document.querySelector("#unity-loading-bar").style.display = "none";
+#if SHOW_DIAGNOSTICS
+          document.getElementById("diagnostics-icon").onclick = () => {
+            unityDiagnostics.openDiagnosticsDiv(unityInstance.GetMetricsInfo);
+          };
+#endif
+          document.querySelector("#unity-fullscreen-button").onclick = () => {
+            unityInstance.SetFullscreen(1);
+          };
+#if DEVELOPMENT_PLAYER
+          var profile = unityProfiler.createButton(unityInstance);
+          profile.style.marginLeft = '5px';
+          document.querySelector("#unity-build-title").appendChild(profile);
+#endif
+        }).catch((message) => {
+          alert(message);
+        });
+      };
+
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>
